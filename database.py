@@ -288,14 +288,15 @@ def init_db():
     c.execute("SELECT COUNT(*) FROM users")
     if c.fetchone()[0] == 0:
         users = [
-            ("dg", "Directeur Général", "dg", hash_pw("12345"), "12345"),
-            ("dg_adjoint", "DG Adjoint", "dg_adjoint", hash_pw("23456"), "23456"),
-            ("secretaire", "Secrétaire de Caisse", "secretaire", hash_pw("54321"), "54321"),
+            ("dg", "Directeur Général", "dg", hash_pw("13579"), "13579"),
+            ("dg_adjoint", "DG Adjoint", "dg_adjoint", hash_pw("24680"), "24680"),
+            ("secretaire", "Secrétaire de Caisse", "secretaire", hash_pw("20260"), "20260"),
         ]
         c.executemany("INSERT INTO users (username, full_name, role, password_hash, pin) VALUES (?, ?, ?, ?, ?)", users)
 
-    # Ensure secretaire password is set to 54321
-    c.execute("UPDATE users SET pin = '54321', password_hash = ? WHERE username = 'secretaire'", (hash_pw("54321"),))
+    # Ensure all user passwords are set to their updated 5-digit PINs
+    for uname, new_pin in [("dg", "13579"), ("dg_adjoint", "24680"), ("secretaire", "20260")]:
+        c.execute("UPDATE users SET pin = ?, password_hash = ? WHERE username = ?", (new_pin, hash_pw(new_pin), uname))
 
     # Seed categories if empty
     c.execute("SELECT COUNT(*) FROM categories")

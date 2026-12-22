@@ -40,25 +40,26 @@ def test_logout_flow():
     assert "/login" in resp_unauth.headers["location"]
 
 def test_login_flow():
-    # 1. Login as Secretaire with 54321
-    resp_sec = client.post("/login", data={"username": "secretaire", "password": "54321"}, follow_redirects=False)
+    # 1. Login as Secretaire with 20260
+    resp_sec = client.post("/login", data={"username": "secretaire", "password": "20260"}, follow_redirects=False)
     assert resp_sec.status_code == 303
     assert "cahier_user=secretaire" in resp_sec.headers["set-cookie"]
 
-    # 2. Login as DG with 12345
-    resp_dg = client.post("/login", data={"username": "dg", "password": "12345"}, follow_redirects=False)
+    # 2. Login as DG with 13579
+    resp_dg = client.post("/login", data={"username": "dg", "password": "13579"}, follow_redirects=False)
     assert resp_dg.status_code == 303
     assert "cahier_user=dg" in resp_dg.headers["set-cookie"]
 
-    # 3. Login as DG Adjoint with 23456
-    resp_dga = client.post("/login", data={"username": "dg_adjoint", "password": "23456"}, follow_redirects=False)
+    # 3. Login as DG Adjoint with 24680
+    resp_dga = client.post("/login", data={"username": "dg_adjoint", "password": "24680"}, follow_redirects=False)
     assert resp_dga.status_code == 303
     assert "cahier_user=dg_adjoint" in resp_dga.headers["set-cookie"]
 
-    # 4. Wrong password should be rejected
-    resp_bad = client.post("/login", data={"username": "dg", "password": "wrong"}, follow_redirects=False)
-    assert resp_bad.status_code == 303
-    assert "error" in resp_bad.headers["location"]
+    # 4. Old or wrong passwords should be rejected
+    for uname, bad_pw in [("dg", "12345"), ("dg_adjoint", "23456"), ("secretaire", "54321"), ("dg", "wrong")]:
+        resp_bad = client.post("/login", data={"username": uname, "password": bad_pw}, follow_redirects=False)
+        assert resp_bad.status_code == 303
+        assert "error" in resp_bad.headers["location"]
 
 def test_secretaire_permissions():
     sec_client = TestClient(app)
